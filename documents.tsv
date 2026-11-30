@@ -1,10 +1,20 @@
-D1	La recherche d'information permet de retrouver des documents pertinents
-D2	Un moteur de recherche indexe une grande collection de documents
-D3	L'index inversé permet une recherche rapide des documents
-D4	La blockchain permet de stocker des transactions de manière distribuée
-D5	Les moteurs de recherche utilisent des structures d'indexation
-D6	La recherche web traite de très grandes collections de documents
-D7	L'intelligence artificielle améliore certains moteurs de recherche
-D8	Un système de recherche classe les documents selon leur pertinence
-D9	L'indexation facilite l'accès rapide aux informations
-D10	Les utilisateurs expriment leur besoin par une requête
+D1	Information retrieval systems use inverted indexes for efficient search
+D2	The vector space model represents documents and queries as vectors
+D3	Boolean retrieval uses AND OR and NOT operators
+D4	TF IDF measures the importance of terms in documents
+D5	Search engines rank documents according to their relevance
+D6	BM25 is a ranking function used in information retrieval
+D7	Neural information retrieval uses deep learning models
+D8	Dense retrieval represents queries and documents using embeddings
+D9	Vector databases support similarity search over embeddings
+D10	Search engines use inverted indexes to retrieve documents efficiently
+D11	Information retrieval finds relevant documents for user queries
+D12	Indexing stores terms and document frequencies in an inverted index
+D13	Boolean search retrieves documents matching all query terms
+D14	Vector models compare document vectors with query vectors
+D15	TF IDF assigns weights to terms based on frequency and rarity
+D16	BM25 improves ranking with term frequency and document length
+D17	Dense retrieval uses embeddings to find semantic similarity
+D18	Search engines combine indexing retrieval and ranking techniques
+D19	Machine learning models improve information retrieval systems
+D20	Modern search models use information retrieval and ranking methods
