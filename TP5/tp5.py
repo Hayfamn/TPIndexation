@@ -2,18 +2,6 @@
 import math
 import matplotlib.pyplot as plt
 
-
-# ============================================================
-# TP5 : SATURATION DE TF DANS BM25
-# ============================================================
-
-
-# ============================================================
-# PARTIE A : TF SATURÉ
-# ============================================================
-
-# A1. Fonction TF saturée
-
 def tf_sat(tf, k1=1.2, b=0.75, dl=None, avgdl=None):
     """
     Composante TF saturée de BM25.
@@ -31,9 +19,6 @@ def tf_sat(tf, k1=1.2, b=0.75, dl=None, avgdl=None):
         return 0.0
 
     return (tf * (k1 + 1)) / (tf + K)
-
-
-# A2. Tableau des valeurs de TF saturé
 
 print("\n" + "=" * 60)
 print("EXERCICE A2 : TABLEAU TF SATURÉ")
@@ -71,8 +56,6 @@ for tf in frequences:
     ancienne_valeur = valeur
 
 
-# A3. Tracer les courbes de saturation
-
 print("\n" + "=" * 60)
 print("EXERCICE A3 : COURBES DE SATURATION")
 print("=" * 60)
@@ -83,7 +66,6 @@ tf_values = range(0, 31)
 
 plt.figure(figsize=(10, 6))
 
-# TF brut
 plt.plot(
     tf_values,
     tf_values,
@@ -104,8 +86,6 @@ for k1_test in valeurs_k1:
         valeurs,
         label=f"BM25 k1={k1_test}"
     )
-
-    # Borne théorique
     plt.axhline(
         y=k1_test + 1,
         linestyle=":",
@@ -122,8 +102,6 @@ plt.savefig("exercice_A3_saturation.png")
 plt.show()
 
 
-# Vérification avec k1 = 0.01
-
 print("\nVérification avec k1 = 0.01")
 
 for tf in [1, 2, 3, 5, 10, 20]:
@@ -139,8 +117,6 @@ print("- Pour k1 proche de 0, TF saturé tend vers 1 pour TF >= 1.")
 print("- Le modèle booléen ressemble le plus à la courbe k1 = 0.5.")
 print("- La courbe k1 = 10 ressemble le plus au TF brut.")
 
-
-# A4. Vérification mathématique de la saturation
 
 print("\n" + "=" * 60)
 print("EXERCICE A4 : VÉRIFICATION MATHÉMATIQUE")
@@ -164,8 +140,6 @@ print(f"TF saturé = {resultat_moitie:.4f}")
 print(f"Moitié de la borne = {(k1 + 1) / 2:.4f}")
 
 
-# Vérification pour p = 0.5 et p = 0.9
-
 print("\nVérification pour p = 0.5 et p = 0.9")
 
 for p in [0.5, 0.9]:
@@ -181,9 +155,6 @@ for p in [0.5, 0.9]:
     print(f"TF saturé = {valeur:.4f}")
     print(f"Fraction de la borne = {valeur / borne * 100:.2f}%")
 
-
-# A5. Effet de la longueur du document
-
 print("\n" + "=" * 60)
 print("EXERCICE A5 : EFFET DE LA LONGUEUR")
 print("=" * 60)
@@ -193,7 +164,6 @@ b = 0.75
 tf = 3
 avgdl = 100
 
-# Document court
 dl_court = 50
 
 score_court = tf_sat(
@@ -204,7 +174,6 @@ score_court = tf_sat(
     avgdl
 )
 
-# Document long
 dl_long = 200
 
 score_long = tf_sat(
@@ -232,11 +201,6 @@ print("Le document long est davantage pénalisé par la normalisation.")
 print("Cela permet de tenir compte de la longueur des documents.")
 
 
-# ============================================================
-# PARTIE B : COMPARAISON TF-IDF ET BM25
-# ============================================================
-
-# B1. Corpus donné dans le sujet
 
 CORPUS = {
 
@@ -267,13 +231,11 @@ CORPUS = {
 REQUETE = ["blockchain", "sécurité"]
 
 
-# Tokenisation demandée : texte.split()
 
 def tokeniser(texte):
     return texte.split()
 
 
-# Préparer les documents
 
 DOCUMENTS = {
     doc_id: tokeniser(texte)
@@ -289,23 +251,14 @@ LONGUEURS = {
 
 AVGDL = sum(LONGUEURS.values()) / N
 
-
-# Calculer la fréquence d'un terme dans un document
-
 def calculer_tf(terme, document):
     return document.count(terme)
-
-
-# Calculer df : nombre de documents contenant un terme
 
 def calculer_df(terme):
     return sum(
         1 for document in DOCUMENTS.values()
         if terme in document
     )
-
-
-# IDF selon la formule BM25 du sujet
 
 def calculer_idf(terme):
 
@@ -314,9 +267,6 @@ def calculer_idf(terme):
     return math.log(
         1 + (N - df + 0.5) / (df + 0.5)
     )
-
-
-# B2. Afficher les longueurs et les IDF
 
 print("\n" + "=" * 60)
 print("EXERCICE B2 : CORPUS ET IDF")
@@ -336,10 +286,6 @@ for terme in REQUETE:
     print(f"{terme} : {calculer_idf(terme):.4f}")
 
 
-# TF-IDF : TF brut * IDF BM25
-# Cette partie utilise la fréquence brute pour illustrer
-# le problème du bourrage de mots-clés.
-
 def score_tfidf(document):
 
     score = 0.0
@@ -357,8 +303,6 @@ def score_tfidf(document):
 
     return score
 
-
-# BM25 complet
 
 def score_bm25(
     document,
@@ -393,9 +337,6 @@ def score_bm25(
 
     return score
 
-
-# Afficher les scores et les classements
-
 def afficher_classement(scores, nom_modele):
 
     classement = sorted(
@@ -418,15 +359,10 @@ def afficher_classement(scores, nom_modele):
 
     return classement
 
-
-# Calcul TF-IDF
-
 scores_tfidf = {
     doc_id: score_tfidf(document)
     for doc_id, document in DOCUMENTS.items()
 }
-
-# Calcul BM25
 
 scores_bm25 = {
     doc_id: score_bm25(document)
@@ -448,9 +384,6 @@ print("TF-IDF utilise la fréquence brute du terme.")
 print("BM25 limite l'effet des répétitions grâce à la saturation.")
 print("D1 est un document spam contenant 20 répétitions de blockchain.")
 print("D2 est le document pertinent pour les deux termes de la requête.")
-
-
-# B3. Recalculer le classement avec plusieurs valeurs de k1
 
 print("\n" + "=" * 60)
 print("EXERCICE B3 : INFLUENCE DE K1")
@@ -508,9 +441,6 @@ for k1_test in valeurs_k1:
     else:
         print("D1 reste derrière D2.")
 
-
-# B4. Modifier le nombre de répétitions de D1
-
 print("\n" + "=" * 60)
 print("EXERCICE B4 : BOURRAGE DE MOTS-CLÉS")
 print("=" * 60)
@@ -519,8 +449,6 @@ repetitions = [1, 5, 20, 100, 1000]
 
 k1 = 1.2
 b = 0.75
-
-# IDF calculé sur le corpus initial
 idf_blockchain = calculer_idf("blockchain")
 
 borne_theorique = idf_blockchain * (k1 + 1)
@@ -543,7 +471,6 @@ print("-" * 63)
 
 for n in repetitions:
 
-    # Remplacer D1 par n répétitions
     corpus_test = CORPUS.copy()
 
     corpus_test["D1"] = "blockchain " * n
@@ -553,15 +480,11 @@ for n in repetitions:
         for doc_id, texte in corpus_test.items()
     }
 
-    # Nouvelle longueur moyenne
     avgdl_test = sum(
         len(document)
         for document in documents_test.values()
     ) / N
 
-    # IDF identique au corpus initial
-    # Le nombre de documents contenant chaque terme
-    # reste le même.
 
     document_d1 = documents_test["D1"]
     document_d2 = documents_test["D2"]
@@ -614,7 +537,6 @@ print("- Le score de D2 peut changer même si son texte reste identique.")
 print("- Cela vient de la modification de avgdl.")
 
 
-# B5. Refaire B3 avec différentes valeurs de b
 
 print("\n" + "=" * 60)
 print("EXERCICE B5 : INFLUENCE DE B")
