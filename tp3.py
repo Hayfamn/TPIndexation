@@ -2,9 +2,6 @@ import math
 import re
 from collections import Counter, defaultdict
 
-# ============================================================
-# EXERCICE 1 : CONSTITUTION DU CORPUS
-# ============================================================
 
 def charger_documents(fichier):
     documents = {}
@@ -23,9 +20,6 @@ N = len(documents)
 
 print("Nombre de documents :", N)
 
-# ============================================================
-# EXERCICE 2 : PRETRAITEMENT
-# ============================================================
 
 STOPWORDS = {
     "the", "a", "an", "is", "are", "and", "or", "not",
@@ -37,16 +31,11 @@ STOPWORDS = {
 
 
 def preprocess(text, normalization=False):
-    # 1. Passage en minuscules
     text = text.lower()
-
-    # 2. Tokenisation
     tokens = re.findall(r"\b[a-z]+\b", text)
 
-    # 3. Suppression des stopwords
     tokens = [token for token in tokens if token not in STOPWORDS]
 
-    # 4. Normalisation morphologique simplifiée (pour expérience)
     if normalization:
         tokens = [
             "model" if token == "models" else token
@@ -56,7 +45,6 @@ def preprocess(text, normalization=False):
     return tokens
 
 
-# Affichage demandé pour trois documents
 for doc_id in ["D1", "D2", "D3"]:
     text = documents[doc_id]
 
@@ -72,10 +60,6 @@ for doc_id in ["D1", "D2", "D3"]:
     print("Termes finalement indexés :", preprocess(text))
 
 
-# ============================================================
-# EXERCICE 3 : INDEX INVERSE ENRICHI
-# ============================================================
-
 def construire_index_enrichi(documents, normalization=False):
     index_inverse = defaultdict(lambda: {
         "df": 0,
@@ -84,20 +68,13 @@ def construire_index_enrichi(documents, normalization=False):
 
     for doc_id, text in documents.items():
 
-        # Prétraitement du document
         tokens = preprocess(text, normalization)
-
-        # TF de chaque terme dans le document
         compteur = Counter(tokens)
 
         for terme, tf in compteur.items():
-
-            # Ajouter le document dans les postings
             index_inverse[terme]["postings"][doc_id] = {
                 "tf": tf
             }
-
-    # Calcul du DF pour chaque terme
     for terme in index_inverse:
         index_inverse[terme]["df"] = len(
             index_inverse[terme]["postings"]
@@ -121,9 +98,6 @@ for terme in sorted(index_inverse):
     print(f"{terme:15} DF={df:2} | {', '.join(postings)}")
 
 
-# ============================================================
-# EXERCICE 4 : CALCUL DE IDF
-# ============================================================
 
 def calculer_idf(terme, index_inverse, N):
 
@@ -145,7 +119,6 @@ for terme in ["information", "retrieval", "vector", "boolean"]:
         print(f"{terme:15} DF={df:2} IDF={idf:.4f}")
 
 
-# Termes DF maximal et minimal
 terme_df_max = max(
     index_inverse,
     key=lambda terme: index_inverse[terme]["df"]
@@ -156,7 +129,6 @@ terme_df_min = min(
     key=lambda terme: index_inverse[terme]["df"]
 )
 
-# Terme ayant le plus grand IDF
 terme_idf_max = max(
     index_inverse,
     key=lambda terme: calculer_idf(terme, index_inverse, N)
@@ -172,32 +144,22 @@ print("\nTerme IDF maximal :", terme_idf_max)
 print("IDF =", calculer_idf(terme_idf_max, index_inverse, N))
 
 
-# ============================================================
-# EXERCICE 5 : CALCUL TF-IDF
-# ============================================================
-
 def poids_tfidf(terme, doc_id, index_inverse, N):
 
-    # Si le terme n'existe pas dans l'index
     if terme not in index_inverse:
         return 0
 
     postings = index_inverse[terme]["postings"]
-
-    # Si le document ne contient pas le terme
     if doc_id not in postings:
         return 0
 
     tf = postings[doc_id]["tf"]
     idf = calculer_idf(terme, index_inverse, N)
-
-    # Formule TF-IDF du TP
     poids = (1 + math.log10(tf)) * idf
 
     return poids
 
 
-# Affichage des poids TF-IDF du document D8
 doc_id = "D8"
 
 print(f"\n========== TF-IDF DE {doc_id} ==========")
@@ -216,7 +178,6 @@ for terme in index_inverse:
             (terme, tf, df, idf, poids)
         )
 
-# Trier par TF-IDF décroissant
 termes_document.sort(
     key=lambda x: x[4],
     reverse=True
@@ -227,10 +188,6 @@ print(f"{'TERM':15} {'TF':5} {'DF':5} {'IDF':10} {'TF-IDF':10}")
 for terme, tf, df, idf, poids in termes_document:
     print(f"{terme:15} {tf:<5} {df:<5} {idf:<10.4f} {poids:<10.4f}")
 
-
-# ============================================================
-# EXERCICE 6 : VECTEURS DOCUMENTS
-# ============================================================
 
 vocabulary = sorted(index_inverse.keys())
 
@@ -270,15 +227,9 @@ for doc_id in ["D1", "D2", "D3"]:
     print("Nombre de composantes nulles :", zeros)
 
 
-# ============================================================
-# EXERCICE 7 : VECTEUR REQUETE
-# ============================================================
-
 def query_vector(query, vocabulary, index_inverse, N):
 
     tokens = preprocess(query)
-
-    # TF des termes dans la requête
     compteur = Counter(tokens)
 
     vector_q = []
@@ -317,32 +268,23 @@ for terme, poids in zip(vocabulary, vector_q):
         print(terme, ":", round(poids, 4))
 
 
-# ============================================================
-# EXERCICE 8 : SIMILARITE COSINUS
-# ============================================================
 
 def cosine_similarity(v1, v2):
-
-    # 1. Produit scalaire
     produit_scalaire = sum(
         a * b for a, b in zip(v1, v2)
     )
 
-    # 2. Norme du vecteur 1
     norme_v1 = math.sqrt(
         sum(a * a for a in v1)
     )
 
-    # 3. Norme du vecteur 2
     norme_v2 = math.sqrt(
         sum(b * b for b in v2)
     )
 
-    # 4. Gestion des vecteurs nuls
     if norme_v1 == 0 or norme_v2 == 0:
         return 0
 
-    # 5. Calcul du cosinus
     score = produit_scalaire / (norme_v1 * norme_v2)
 
     return score
@@ -364,13 +306,8 @@ for doc_id in documents:
     print(doc_id, ":", round(score, 4))
 
 
-# ============================================================
-# EXERCICE 9 : SEARCH ET TOP-K
-# ============================================================
-
 def search(query, documents, index_inverse, vocabulary, N, k=5):
 
-    # Construire le vecteur de la requête
     vector_q = query_vector(
         query,
         vocabulary,
@@ -380,7 +317,6 @@ def search(query, documents, index_inverse, vocabulary, N, k=5):
 
     results = []
 
-    # Calculer le score de chaque document
     for doc_id, text in documents.items():
 
         vector_d = document_vector(
@@ -392,21 +328,17 @@ def search(query, documents, index_inverse, vocabulary, N, k=5):
 
         score = cosine_similarity(vector_q, vector_d)
 
-        # Éliminer les scores nuls
         if score > 0:
             results.append((doc_id, score, text))
 
-    # Trier par score décroissant
     results.sort(
         key=lambda x: x[1],
         reverse=True
     )
 
-    # Retourner les k premiers
     return results[:k]
 
 
-# Cinq requêtes de test
 queries = [
     "information retrieval model",
     "vector documents queries",
@@ -442,20 +374,12 @@ for query in queries:
             text
         )
 
-
-# ============================================================
-# EXERCICE 10 : MODEL VS MODELS
-# ============================================================
-
-# Documents utilisés dans l'expérience
 doc_model = "D2"
 doc_models = "D20"
 
 query_experiment = "information retrieval model"
 
 
-# -------------------- EXPERIENCE A --------------------
-# Sans normalisation morphologique
 
 index_A = construire_index_enrichi(
     documents,
@@ -473,9 +397,6 @@ results_A = search(
     k=N
 )
 
-
-# -------------------- EXPERIENCE B --------------------
-# Avec normalisation morphologique simplifiée
 
 index_B = construire_index_enrichi(
     documents,
@@ -552,19 +473,13 @@ print(
 )
 
 
-# ============================================================
-# EXERCICE 11 : RECHERCHE BOOLEENNE AND
-# ============================================================
-
 def recherche_booleenne_AND(query, documents, index_inverse):
 
     tokens = preprocess(query)
 
-    # Si la requête est vide
     if not tokens:
         return []
 
-    # Liste des documents pour chaque terme
     listes_documents = []
 
     for terme in tokens:
@@ -578,10 +493,7 @@ def recherche_booleenne_AND(query, documents, index_inverse):
             listes_documents.append(doc_ids)
 
         else:
-            # Un terme absent entraîne une intersection vide
             return []
-
-    # Intersection des postings lists
     resultat = listes_documents[0]
 
     for liste in listes_documents[1:]:
@@ -596,7 +508,6 @@ print("\n========== COMPARAISON AND / TF-IDF ==========")
 
 print("\nRequête :", query_boolean)
 
-# Mode A : Booléen AND
 resultats_AND = recherche_booleenne_AND(
     query_boolean,
     documents,
@@ -607,7 +518,6 @@ print("\nRésultats Booléen AND :")
 print(resultats_AND)
 
 
-# Mode B : Vectoriel TF-IDF
 resultats_vectoriels = search(
     query_boolean,
     documents,
@@ -631,11 +541,6 @@ for rank, (doc_id, score, text) in enumerate(
         "|",
         text
     )
-
-
-# ============================================================
-# EXERCICE 12 : FIGL SEARCH ENGINE V2
-# ============================================================
 
 print("\n")
 print("=" * 50)
@@ -665,12 +570,10 @@ else:
     k = 5
 
 
-# Boucle interactive : plusieurs requêtes
 while True:
 
     query = input("\nQuery > ")
 
-    # Quitter le moteur
     if query.lower() in ["exit", "quit", "stop"]:
         print("Fin du moteur de recherche.")
         break
