@@ -3,13 +3,7 @@ import math
 import matplotlib.pyplot as plt
 
 def tf_sat(tf, k1=1.2, b=0.75, dl=None, avgdl=None):
-    """
-    Composante TF saturée de BM25.
-
-    Si dl et avgdl ne sont pas fournis,
-    on suppose que |D| = avgdl.
-    """
-
+    
     if dl is None or avgdl is None:
         K = k1
     else:
