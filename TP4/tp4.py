@@ -40,7 +40,7 @@ def charger_requetes(fichier):
     with open(fichier, "r", encoding="utf-8-sig") as f:
         lecteur = csv.reader(f, delimiter="\t")
 
-        next(lecteur, None)  # Ignorer l'en-tête
+        next(lecteur, None)  
 
         for ligne in lecteur:
             if len(ligne) < 2:
@@ -215,7 +215,6 @@ def recherche_boolean_and(query, index_inverse, documents):
     for liste_docs in listes_docs[1:]:
         resultat = resultat.intersection(liste_docs)
 
-    # Le TP demande l'ordre des DocID pour le modèle Booléen AND
     return sorted(resultat)
 
 def evaluer_modeles(documents, index_inverse,
@@ -234,21 +233,18 @@ def evaluer_modeles(documents, index_inverse,
 
         jugements = qrels.get(query_id, {})
 
-        # Booléen AND
         ranking_and = recherche_boolean_and(
             query, index_inverse, documents
         )
 
         modeles["Booléen AND"][query_id] = ranking_and
 
-        # TF-IDF
         ranking_tfidf = recherche_tfidf(
             query, documents, index_inverse, N
         )
 
         modeles["TF-IDF + cosinus"][query_id] = ranking_tfidf
 
-        # BM25
         resultats_bm25, _ = bm25_search(
             query,
             index_inverse,
@@ -268,7 +264,6 @@ def evaluer_modeles(documents, index_inverse,
 
         modeles["BM25"][query_id] = ranking_bm25
 
-    # Calcul des métriques pour chaque modèle
     print("\nModèle\t\t\tP@5\tR@5\tMAP\tnDCG@5")
 
     for nom_modele, classements in modeles.items():
@@ -631,7 +626,7 @@ def tester_exercice5():
 
             K = k1 * (
                 1 - 0.75 +
-                0.75 * 1  # longueur / longueur moyenne = 1
+                0.75 * 1 
             )
 
             score = idf * (
@@ -856,7 +851,6 @@ if __name__ == "__main__":
         print("Erreur : aucun document chargé.")
         raise SystemExit
 
-    # Exercice 1
     doc_len, avgdl = construire_stats(documents)
 
     print("\n========== EXERCICE 1 ==========")
@@ -880,7 +874,6 @@ if __name__ == "__main__":
     print("\nNombre total de documents N =", N)
     print("Longueur moyenne avgdl =", round(avgdl, 4))
 
-    # Exercice 2
     print("\n========== EXERCICE 2 ==========")
 
     df = calculer_df(documents)
